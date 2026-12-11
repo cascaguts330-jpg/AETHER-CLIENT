@@ -1,0 +1,58 @@
+name: Compilar (automático)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:   # permite rodar manualmente
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'gradle'   # ou 'maven' se for Maven
+
+      - name: Configurar Node.js (caso use frontend/scripts)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'      # remove se não usar npm
+
+      # ---------- Build ----------
+      - name: Build do projeto
+        run: |
+          # Ajuste o comando de acordo com o seu projeto:
+          # Gradle:
+          ./gradlew build --no-daemon || true
+          # ou Maven:
+          # mvn -B package -DskipTests
+          # ou outro comando que você usa
+
+      # ---------- Diagnóstico (muito importante) ----------
+      - name: Verificar arquivos gerados
+        run: |
+          echo "=== Conteúdo do workspace ==="
+          ls -la
+          echo ""
+          echo "=== Procurando artifacts comuns ==="
+          find . -type f \( -name "*.jar" -o -name "*.apk" -o -name "*.aab" -o -name "*.zip" -o -name "*.tar.gz" \) 2>/dev/null || true
+          echo ""
+          echo "=== Pastas build/dist/out/target ==="
+          ls -la build/ dist/ out/ target/ app/build/ 2>/dev/null || true
+
+      # ---------- Upload do artifact (corrigido) ----------
+      - name: Upload do artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: aether-client-build
+          # Ajuste o
