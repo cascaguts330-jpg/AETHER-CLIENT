@@ -32,6 +32,6 @@ jobs:
       - name: Salvar arquivo JAR
         uses: actions/upload-artifact@v4
         with:
-          name: MINI-Client
+          name: AETHER-CLIENT
           path: build/libs/*.jar
           if-no-files-found: error
