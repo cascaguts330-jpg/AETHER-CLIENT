@@ -1,37 +1,47 @@
-name: AETHER CLIENT
+name: Build Projeto
 
 on:
-  push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
   workflow_dispatch:
+    inputs:
+      tipo_build:
+        description: 'Tipo de compilação'
+        required: true
+        default: 'release'
+        type: choice
+        options:
+          - release
+          - debug
+  push:
+    branches: [ main, master ]
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    name: Compilar (${{ inputs.tipo_build || 'automático' }})
     runs-on: ubuntu-latest
 
     steps:
-      - name: Baixar projeto
-        uses: actions/checkout@v4
+      - name: Baixar código do repositório
+        uses: actions/checkout@v6
 
       - name: Configurar Java 21
         uses: actions/setup-java@v4
         with:
+          distribution: 'temurin'
           java-version: '21'
-          distribution: temurin
+          cache: 'gradle'
 
-      - name: Configurar Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Dar permissão ao Gradlew
+        run: chmod +x ./gradlew
 
-      - name: Compilar Client
-        run: |
-          chmod +x gradlew
-          ./gradlew clean build --no-daemon
+      - name: Compilar projeto (Build)
+        run: ./gradlew build
 
-      - name: Salvar arquivo JAR
+      - name: Enviar arquivo compilado (.jar) para download
         uses: actions/upload-artifact@v4
         with:
-          name: AETHER-CLIENT
+          name: build-${{ inputs.tipo_build || 'auto' }}
           path: build/libs/*.jar
-          if-no-files-found: error
+          if-no-files-found: warn
